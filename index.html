@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar FGC</title>
+<meta name="description" content="Normas do Banco Central do Brasil que tratam do FGC ou o citam.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#eef2ff);--soft:light-dark(#47557a,#aab6d8);--line:light-dark(#cdd4e6,#2b3a66);--band:light-dark(#0b1f4b,#0d2358);--hot:light-dark(#c80d4d,#ff6d9f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+.w{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+:focus-visible{outline:3px solid #e0115f;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:24px 0 30px}
+header .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px}header small{font-size:14px;color:#c6d1f0}
+.av{margin:20px 0 0;font-size:14px;color:#c6d1f0}#top{margin-top:26px}#top p{margin:10px 0 0;max-width:62ch;font-size:17px}
+#top h2{font-size:clamp(32px,7vw,52px);margin-top:6px}
+#top a{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;padding:0 18px;background:#e0115f;color:#fff;border-radius:6px;text-decoration:none;font-weight:600}
+</style>
+<header><div class="w"><div class="t"><h1>Radar FGC</h1><small id="chk">Carregando normas…</small></div><div id="top"></div><p class="av">Página independente, sem vínculo com o Banco Central ou com o FGC.</p></div></header>
+<style>
+.f{padding-top:20px;display:grid;gap:12px}
+input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:46px;padding:0 12px;width:100%}
+.s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--soft);border-radius:6px;overflow:hidden}
+.g button{font:600 16px "Red Hat Text",system-ui,sans-serif;min-height:46px;border:0;background:none;color:inherit;cursor:pointer}
+.g button[aria-pressed=true]{background:var(--band);color:#fff}
+@media(min-width:760px){.f{grid-template-columns:1fr 1fr}#q{grid-column:1/-1}}
+#n{margin:18px 0 0;color:var(--soft);font-size:15px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin:12px 0 32px}
+article{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px}
+article h3{font-size:21px}article p{margin:0;flex:1}
+.m{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--soft)}
+.d{color:var(--ink);font-weight:600}.m b{color:var(--hot)}
+article a{color:inherit;font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;color:var(--soft);font-size:14px}footer p{margin:0 0 8px;max-width:75ch}
+</style>
+<main class="w"><div class="f">
+<input id="q" type="search" aria-label="Buscar" placeholder="Buscar por número ou assunto">
+<div class="g" role="group" aria-label="Alcance"><button id="b0">Todas que citam</button><button id="b1">Só as que tratam</button></div>
+<div class="s"><select id="tipo" aria-label="Tipo de norma"></select><select id="tema" aria-label="Tema"></select></div>
+</div><p id="n" aria-live="polite"></p><div id="list"></div></main>
+<footer><div class="w"><p>Resumos gerados por inteligência artificial. Confira o texto oficial antes de decidir. Esta página não é do Banco Central nem do FGC.</p><p>Reúne normas desde dezembro de 2023 encontradas na busca do Bacen por "FGC" e "Fundo Garantidor". Ficam de fora as que só tratam do FGCoop e os comunicados sobre nomes aprovados para cargos.</p></div></footer>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),
+low=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f.]/g,'').toLowerCase(),
+day=s=>new Date(s+'T12:00'),dt=s=>day(s).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}),
+nome=r=>r.tipo+' '+Number(r.numero).toLocaleString('pt-BR'),
+url=r=>'https://www.bcb.gov.br/estabilidadefinanceira/exibenormativo?tipo='+encodeURIComponent(r.tipo)+'&numero='+encodeURIComponent(r.numero),
+nova=r=>Date.now()-day(r.data)<15*864e5;
+let R=[],st={q:'',tipo:'',tema:'',d:false};
+try{Object.assign(st,JSON.parse(sessionStorage.getItem('radar')||'{}'))}catch{}
+const draw=()=>{
+ try{sessionStorage.setItem('radar',JSON.stringify(st))}catch{}
+ $('b1').setAttribute('aria-pressed',st.d);$('b0').setAttribute('aria-pressed',!st.d);
+ const q=low(st.q).trim(),v=R.filter(r=>(!st.d||r.direta)&&(!st.tipo||r.tipo===st.tipo)&&(!st.tema||r.tema===st.tema)&&low(nome(r)+' '+r.resumo+' '+r.tema).includes(q));
+ $('n').textContent=v.length?v.length+(v.length>1?' normas':' norma'):'Nenhuma norma com esses filtros. Tente "Todas que citam" ou limpe a busca.';
+ $('list').innerHTML=v.map(r=>`<article><div class="m"><span>${esc(dt(r.data))}</span><span>${esc(r.tema)}</span>${r.direta?'<span class="d">Trata do FGC</span>':'<span>Só cita o FGC</span>'}${nova(r)?'<b>Nova</b>':''}${r.revogada?'<b>Revogada</b>':''}</div><h3>${esc(nome(r))}</h3><p>${esc(r.resumo)}</p><a href="${esc(url(r))}" target="_blank" rel="noopener">Ler no site do Bacen</a></article>`).join('')};
+const opt=(id,k,all)=>{const o=[...new Set(R.map(r=>r[k]))].sort();if(!o.includes(st[id]))st[id]='';$(id).innerHTML=`<option value="">${all}</option>`+o.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=st[id];$(id).onchange=e=>{st[id]=e.target.value;draw()}};
+$('q').value=st.q;$('q').oninput=e=>{st.q=e.target.value;draw()};
+$('b1').onclick=()=>{st.d=true;draw()};$('b0').onclick=()=>{st.d=false;draw()};
+fetch('normas.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{
+ R=j.normas.sort((a,b)=>b.data.localeCompare(a.data));
+ $('chk').textContent='Verificado em '+dt(j.verificado);
+ const r=R.find(r=>r.direta&&!r.revogada);
+ if(r)$('top').innerHTML=`<small>Mais recente que trata do FGC, ${esc(dt(r.data))}</small><h2>${esc(nome(r))}</h2><p>${esc(r.resumo)}</p><a href="${esc(url(r))}" target="_blank" rel="noopener">Ler a norma</a>`;
+ opt('tipo','tipo','Todos os tipos');opt('tema','tema','Todos os temas');draw();
+}).catch(()=>{$('chk').textContent='Não foi possível carregar as normas. Recarregue a página.'});
+}</script></body></html>
